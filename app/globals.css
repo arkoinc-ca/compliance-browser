@@ -1,0 +1,125 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-surface text-slate-300 font-sans;
+    min-height: 100dvh;
+  }
+
+  /* Focus visible ring */
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-400 ring-offset-2 ring-offset-surface rounded-sm;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(225, 15%, 10%);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(225, 12%, 28%);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(225, 12%, 36%);
+  }
+}
+
+@layer components {
+  /* Gradient text utility */
+  .gradient-text {
+    @apply bg-gradient-to-r from-brand-300 via-brand-400 to-blue-400 bg-clip-text text-transparent;
+  }
+
+  /* Glass card */
+  .glass-card {
+    @apply rounded-xl border border-surface-border bg-surface-subtle/60 backdrop-blur-sm;
+  }
+
+  /* Pill badge */
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1;
+  }
+
+  .badge-red {
+    @apply badge text-red-400 bg-red-500/10 ring-red-500/20;
+  }
+
+  .badge-amber {
+    @apply badge text-amber-400 bg-amber-500/10 ring-amber-500/20;
+  }
+
+  .badge-green {
+    @apply badge text-green-400 bg-green-500/10 ring-green-500/20;
+  }
+
+  .badge-blue {
+    @apply badge text-brand-400 bg-brand-500/10 ring-brand-500/20;
+  }
+
+  /* Primary button */
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-brand-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Secondary button */
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 rounded-lg border border-surface-border bg-surface-subtle px-4 py-2 text-sm font-medium text-slate-300 transition-all hover:border-brand-600/40 hover:text-white active:scale-95;
+  }
+
+  /* Page container */
+  .page-container {
+    @apply mx-auto max-w-7xl px-4 py-8 sm:py-12;
+  }
+
+  /* Section heading */
+  .section-heading {
+    @apply text-2xl font-bold text-white sm:text-3xl;
+  }
+
+  /* Animated underline */
+  .link-underline {
+    @apply relative after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-brand-400 after:transition-all hover:after:w-full;
+  }
+}
+
+@layer utilities {
+  /* Animated gradient background */
+  .bg-animated-gradient {
+    background: linear-gradient(
+      135deg,
+      hsl(225, 62%, 8%) 0%,
+      hsl(225, 30%, 12%) 40%,
+      hsl(221, 40%, 10%) 100%
+    );
+    background-size: 200% 200%;
+    animation: gradientShift 8s ease-in-out infinite;
+  }
+
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 0%; }
+    50% { background-position: 100% 100%; }
+  }
+
+  /* Glow effect */
+  .glow-brand {
+    box-shadow: 0 0 40px hsl(221, 83%, 53%, 0.15), 0 0 80px hsl(221, 83%, 53%, 0.05);
+  }
+}

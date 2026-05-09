@@ -1,0 +1,23 @@
+[
+  {
+    "id": "saas-canada-b2c",
+    "title": "SaaS Canada B2C",
+    "description": "For SaaS products serving Canadian consumers across all provinces. Covers federal baseline (PIPEDA + CASL) plus Quebec Law 25, Alberta PIPA, and BC PIPA.",
+    "regulations": ["pipeda", "casl", "quebec-law-25", "pipa-ab", "pipa-bc"],
+    "regions": ["ca-ab", "ca-bc", "ca-on", "ca-qc"]
+  },
+  {
+    "id": "saas-eu-b2b",
+    "title": "SaaS EU B2B",
+    "description": "For SaaS products serving EU-based business customers. Covers GDPR.",
+    "regulations": ["gdpr"],
+    "regions": ["eu-generic"]
+  },
+  {
+    "id": "ai-product-us",
+    "title": "AI Product — US",
+    "description": "For AI/ML products sold to US employers or consumers. Covers CCPA/CPRA, NYC Local Law 144, and Colorado AI Act.",
+    "regulations": ["ccpa-cpra", "nyc-ll144", "colorado-ai-act"],
+    "regions": ["us-ca", "us-co", "us-ny"]
+  }
+]

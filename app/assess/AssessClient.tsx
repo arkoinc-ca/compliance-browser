@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 "use client";
 
 import { useState, useRef } from "react";
@@ -96,10 +97,16 @@ export function AssessClient() {
       if (
         typeof parsed !== "object" ||
         parsed === null ||
-        !("findings" in parsed)
+        !("findings" in parsed) ||
+        !Array.isArray((parsed as Record<string, unknown>)["findings"]) ||
+        typeof (parsed as Record<string, unknown>)["uuid"] !== "string" ||
+        typeof (parsed as Record<string, unknown>)["title"] !== "string" ||
+        typeof (parsed as Record<string, unknown>)["generatedAt"] !== "string" ||
+        typeof (parsed as Record<string, unknown>)["summary"] !== "object" ||
+        (parsed as Record<string, unknown>)["summary"] === null
       ) {
         setError(
-          "Invalid assessment result JSON. Expected an object with a 'findings' array."
+          "Invalid assessment result JSON. Expected an object with uuid, title, generatedAt, findings (array), and summary."
         );
         return;
       }

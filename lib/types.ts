@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Catalog regulation entry
 export interface Regulation {
   id: string;

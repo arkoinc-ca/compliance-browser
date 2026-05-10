@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 "use client";
 
 import { useState, useMemo } from "react";
@@ -255,49 +256,38 @@ export function ResultsClient({ result }: ResultsClientProps) {
                 <tr className="border-b border-surface-border">
                   {(
                     [
-                      { key: "controlId", label: "Control ID" },
-                      { key: "controlId", label: "Title" },
-                      { key: "status", label: "Status" },
-                      { key: "severity", label: "Severity" },
-                      { key: "jurisdiction", label: "Jurisdiction" },
-                      { key: "jurisdiction", label: "Regulation" },
-                    ] as const
-                  ).map((col, i) => {
-                    const uniqueKeys: SortKey[] = [
-                      "controlId",
-                      "controlId",
-                      "status",
-                      "severity",
-                      "jurisdiction",
-                      "jurisdiction",
-                    ];
-                    const k = uniqueKeys[i] as SortKey;
-                    return (
-                      <th
-                        key={`${col.label}-${i}`}
-                        className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
-                      >
-                        {i === 1 || i === 5 ? (
-                          col.label
-                        ) : (
-                          <button
-                            onClick={() => handleSort(k)}
-                            className="flex items-center hover:text-slate-300 transition-colors"
-                            aria-sort={
-                              sortKey === k
-                                ? sortAsc
-                                  ? "ascending"
-                                  : "descending"
-                                : undefined
-                            }
-                          >
-                            {col.label}
-                            <SortIcon col={k} />
-                          </button>
-                        )}
-                      </th>
-                    );
-                  })}
+                      { sortKey: "controlId" as SortKey, label: "Control ID", sortable: true },
+                      { sortKey: null, label: "Title", sortable: false },
+                      { sortKey: "status" as SortKey, label: "Status", sortable: true },
+                      { sortKey: "severity" as SortKey, label: "Severity", sortable: true },
+                      { sortKey: "jurisdiction" as SortKey, label: "Jurisdiction", sortable: true },
+                      { sortKey: null, label: "Regulation", sortable: false },
+                    ]
+                  ).map((col) => (
+                    <th
+                      key={col.label}
+                      className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
+                    >
+                      {!col.sortable || col.sortKey === null ? (
+                        col.label
+                      ) : (
+                        <button
+                          onClick={() => handleSort(col.sortKey!)}
+                          className="flex items-center hover:text-slate-300 transition-colors"
+                          aria-sort={
+                            sortKey === col.sortKey
+                              ? sortAsc
+                                ? "ascending"
+                                : "descending"
+                              : undefined
+                          }
+                        >
+                          {col.label}
+                          <SortIcon col={col.sortKey!} />
+                        </button>
+                      )}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>

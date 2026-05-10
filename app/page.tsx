@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -191,7 +192,7 @@ export default function HomePage() {
             Built on OSCAL
           </h2>
           <p className="mt-3 text-slate-400 text-sm leading-relaxed">
-            All regulations and profiles are structured using NIST's{" "}
+            All regulations and profiles are structured using NIST&apos;s{" "}
             <abbr title="Open Security Controls Assessment Language">OSCAL</abbr>{" "}
             1.0.2 schema — ensuring machine-readable, interoperable compliance
             artifacts that integrate with your existing GRC toolchain.

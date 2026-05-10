@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ResultsClient } from "./ResultsClient";
+import { isValidAssessmentResult } from "@/lib/utils";
 import type { AssessmentResult } from "@/lib/types";
 
 export function ResultsLoader() {
@@ -10,6 +12,12 @@ export function ResultsLoader() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Intentional setState-in-effect: reads from sessionStorage (an external
+  // system) on mount and initializes component state. This is the correct
+  // React pattern for syncing with browser storage; the rule fires false
+  // positives here because all setState calls are inside an effect body
+  // that reads an external system.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const stored = sessionStorage.getItem("compliance-assessment-result");
     if (!stored) {
@@ -18,13 +26,21 @@ export function ResultsLoader() {
       return;
     }
     try {
-      const parsed = JSON.parse(stored) as AssessmentResult;
-      setResult(parsed);
+      const parsed: unknown = JSON.parse(stored);
+      // V-D fix: validate shape before treating sessionStorage payload as
+      // AssessmentResult. AssessClient validates on write, but a stale-session
+      // or cross-tab actor could write malformed data via devtools.
+      if (!isValidAssessmentResult(parsed)) {
+        setError("Stored assessment result is malformed. Please run a new assessment.");
+      } else {
+        setResult(parsed);
+      }
     } catch {
       setError("Failed to parse assessment result. Please try uploading again.");
     }
     setLoading(false);
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   if (loading) {
     return (

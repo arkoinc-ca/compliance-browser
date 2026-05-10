@@ -1,6 +1,6 @@
 # Architecture
 
-`compliance-browser` is a **statically exported Next.js 15 application**. It has no server runtime — all pages are pre-rendered to HTML at build time and served as static files.
+`compliance-browser` is a **statically exported Next.js 16 application**. It has no server runtime — all pages are pre-rendered to HTML at build time and served as static files.
 
 ---
 
@@ -9,7 +9,7 @@
 ```
 ┌─────────────────────────────────────────────┐
 │              compliance-browser             │
-│            (Next.js 15, App Router)         │
+│            (Next.js 16, App Router)         │
 │                                             │
 │  ┌──────────┐  ┌──────────┐  ┌──────────┐  │
 │  │ /catalog │  │ /compose │  │ /assess  │  │

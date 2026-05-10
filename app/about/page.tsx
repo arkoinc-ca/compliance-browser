@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -43,7 +44,7 @@ export default function AboutPage() {
           <div className="glass-card p-6 space-y-4 text-sm text-slate-400 leading-relaxed">
             <p>
               <strong className="text-white">compliance-browser</strong> is a
-              Next.js 15 app with <code className="text-brand-400">output: &apos;export&apos;</code>.
+              Next.js 16 app with <code className="text-brand-400">output: &apos;export&apos;</code>.
               Every page is rendered to static HTML at build time — no server
               runtime, no database. This enables deployment to Vercel, Cloudflare
               Pages, GitHub Pages, and nginx with zero infrastructure overhead.
@@ -155,7 +156,7 @@ export default function AboutPage() {
               </thead>
               <tbody>
                 {[
-                  ["Framework", "Next.js 15 (App Router, static export)"],
+                  ["Framework", "Next.js 16 (App Router, static export)"],
                   ["Language", "TypeScript — strict mode"],
                   ["Styling", "Tailwind CSS"],
                   ["Data format", "OSCAL 1.0.2 YAML → static JSON"],

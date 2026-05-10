@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ResultsLoader } from "./ResultsLoader";
@@ -18,6 +19,24 @@ export default function ResultsPage() {
           jurisdiction, and export in CSV or Markdown format.
         </p>
       </div>
+
+      <noscript>
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-6 text-center">
+          <p className="text-amber-400 font-medium mb-2">
+            JavaScript is required to view assessment results.
+          </p>
+          <p className="text-slate-400 text-sm">
+            Please enable JavaScript in your browser, or see the{" "}
+            <a
+              href="https://github.com/arkoinc-ca/compliance-browser/blob/main/docs/self-hosting.md"
+              className="text-brand-400 underline hover:text-brand-300"
+            >
+              self-hosting documentation
+            </a>{" "}
+            for alternative access options.
+          </p>
+        </div>
+      </noscript>
 
       <Suspense
         fallback={

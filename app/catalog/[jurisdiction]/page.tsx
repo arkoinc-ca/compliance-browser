@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,9 +9,58 @@ interface Props {
   params: Promise<{ jurisdiction: string }>;
 }
 
+/**
+ * Validate a single catalog entry has the required fields.
+ * Throws at build time if catalog.json is malformed — prevents silently
+ * emitting broken pages that lack required data.
+ *
+ * Exported so the negative-path regression test (V-D-4) can exercise it
+ * without mocking the catalog module.
+ */
+export function validateCatalogEntry(entry: unknown, index: number): Regulation {
+  if (typeof entry !== "object" || entry === null) {
+    throw new Error(`catalog.json[${index}]: entry is not an object`);
+  }
+  const e = entry as Record<string, unknown>;
+  const required: Array<[string, string]> = [
+    ["id", "string"],
+    ["shortCode", "string"],
+    ["title", "string"],
+    ["jurisdiction", "string"],
+    ["jurisdictionLabel", "string"],
+    ["effectiveDate", "string"],
+    ["sourceUrl", "string"],
+    ["description", "string"],
+  ];
+  for (const [field, type] of required) {
+    if (typeof e[field] !== type) {
+      throw new Error(
+        `catalog.json[${index}]: field '${field}' must be a ${type}, got ${typeof e[field]}`
+      );
+    }
+  }
+  if (
+    typeof e["severitySummary"] !== "object" ||
+    e["severitySummary"] === null
+  ) {
+    throw new Error(
+      `catalog.json[${index}]: field 'severitySummary' must be an object`
+    );
+  }
+  if (!Array.isArray(e["tags"])) {
+    throw new Error(`catalog.json[${index}]: field 'tags' must be an array`);
+  }
+  return entry as Regulation;
+}
+
 // Static params for static export
 export async function generateStaticParams() {
-  const regulations = catalogData as Regulation[];
+  if (!Array.isArray(catalogData)) {
+    throw new Error("catalog.json: root must be an array");
+  }
+  const regulations = (catalogData as unknown[]).map((entry, i) =>
+    validateCatalogEntry(entry, i)
+  );
   return regulations.map((r) => ({ jurisdiction: r.id }));
 }
 

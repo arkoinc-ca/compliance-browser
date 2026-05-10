@@ -70,6 +70,23 @@ Default deployment targets Vercel static hosting. For self-hosting, the `out/` d
 
 See [`docs/deployment/hosting-decision.md`](../../docs/deployment/hosting-decision.md) for the full hosting decision record.
 
+### Security headers
+
+`vercel.json` at the repo root configures HTTP security headers applied to every route on Vercel:
+
+| Header | Value |
+|---|---|
+| `Content-Security-Policy` | `default-src 'self'; img-src 'self' data:; …` (see file for full value) |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` |
+| `X-Content-Type-Options` | `nosniff` |
+| `X-Frame-Options` | `DENY` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=()` |
+
+**First-deploy note:** on the first deploy after adding the CSP, switch the `Content-Security-Policy` key to `Content-Security-Policy-Report-Only` to verify Next.js 16 inline scripts are not blocked. Flip back to enforcing once confirmed. The comment in `vercel.json` records this guidance.
+
+To add or change a header, edit `vercel.json` and redeploy. Do not add headers via `next.config.ts`; they are silently ignored for `output: 'export'` builds.
+
 ---
 
 ## License

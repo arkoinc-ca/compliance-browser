@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Metadata } from "next";
 import { CatalogClient } from "./CatalogClient";
+import { RegulationCard } from "@/components/RegulationCard";
 import type { Regulation } from "@/lib/types";
 import catalogData from "@/public/data/catalog.json";
 
@@ -20,14 +22,35 @@ export default function CatalogPage() {
           Browse privacy and AI compliance regulations structured in{" "}
           <abbr title="Open Security Controls Assessment Language">OSCAL</abbr>{" "}
           1.0.2 format. Select regulations to include in your{" "}
-          <a href="/compose" className="text-brand-400 hover:text-brand-300 underline transition-colors">
+          <a
+            href="/compose"
+            className="text-brand-400 hover:text-brand-300 underline transition-colors"
+          >
             compliance profile
           </a>
           .
         </p>
       </div>
 
-      <CatalogClient regulations={regulations} />
+      {/*
+       * B-H1: pass the full regulations array to the client wrapper so it can
+       * perform client-side filtering. The server-rendered card list below
+       * (`data-catalog-server-list`) is the no-JS fallback — visible by default
+       * and hidden by CatalogClient via an injected <style> tag only when the
+       * user activates a filter.
+       */}
+      <CatalogClient regulations={regulations} hasServerList>
+        {/* Server-rendered default list — visible without JavaScript */}
+        <div
+          data-catalog-server-list
+          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          aria-label="Regulation cards"
+        >
+          {regulations.map((r) => (
+            <RegulationCard key={r.id} regulation={r} />
+          ))}
+        </div>
+      </CatalogClient>
     </div>
   );
 }

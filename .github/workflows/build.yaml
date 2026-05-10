@@ -10,6 +10,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 concurrency:
   group: build-browser-${{ github.ref }}
   cancel-in-progress: true
@@ -20,10 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2  # TODO(P0-08): verify SHA
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0  # TODO(P0-08): verify SHA
         with:
           node-version: "20"
           cache: "npm"
@@ -33,3 +36,11 @@ jobs:
 
       - name: Build Next.js
         run: npm run build
+
+      # V-D-2: gate `npm test` in CI so new W1-D/W2-D tests
+      # (catalog-ssr regression, Footer AGPL §13, generateStaticParams,
+      # AssessClient validation, validateCatalogEntry negative path) actually
+      # fire on PRs. Run after `npm run build` because catalog-ssr.test.ts
+      # depends on `out/`.
+      - name: Run tests
+        run: npm test

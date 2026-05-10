@@ -1,11 +1,26 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 "use client";
 
-import { useState, useMemo } from "react";
+import { type ReactNode, useState, useMemo } from "react";
 import { RegulationCard } from "@/components/RegulationCard";
 import type { Regulation } from "@/lib/types";
 
 interface CatalogClientProps {
+  /** All regulations — passed from the server component for client-side filtering. */
   regulations: Regulation[];
+  /**
+   * When true the server has already rendered the full card list inside
+   * `data-catalog-server-list`. The client hides that list and takes over
+   * rendering once a filter is active so that JS-disabled users still see
+   * all cards from the server-rendered HTML.
+   */
+  hasServerList?: boolean;
+  /**
+   * Server-rendered card list slot (the `data-catalog-server-list` div from
+   * page.tsx). Rendered as children so React Server Components can pass it in
+   * without making this component async.
+   */
+  children?: ReactNode;
 }
 
 const JURISDICTION_GROUPS = [
@@ -49,11 +64,20 @@ const MAP_TILES = [
 
 type ViewMode = "list" | "map";
 
-export function CatalogClient({ regulations }: CatalogClientProps) {
+export function CatalogClient({
+  regulations,
+  hasServerList = false,
+  children,
+}: CatalogClientProps) {
   const [search, setSearch] = useState("");
   const [jurisdiction, setJurisdiction] = useState("all");
   const [hideProposed, setHideProposed] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("list");
+
+  // True when the user has applied any filter — at that point we hide the
+  // server-rendered list and show the client-filtered one instead.
+  const isFiltering =
+    search !== "" || jurisdiction !== "all" || hideProposed || viewMode === "map";
 
   const filtered = useMemo(() => {
     return regulations.filter((r) => {
@@ -245,46 +269,67 @@ export function CatalogClient({ regulations }: CatalogClientProps) {
       {/* LIST VIEW */}
       {viewMode === "list" && (
         <>
-          {/* Results count */}
-          <p className="mb-5 text-sm text-slate-500" aria-live="polite">
-            {filtered.length === regulations.length
-              ? `${regulations.length} regulations`
-              : `${filtered.length} of ${regulations.length} regulations`}
-          </p>
+          {/* Results count — only shown when actively filtering */}
+          {isFiltering && (
+            <p className="mb-5 text-sm text-slate-500" aria-live="polite">
+              {filtered.length === regulations.length
+                ? `${regulations.length} regulations`
+                : `${filtered.length} of ${regulations.length} regulations`}
+            </p>
+          )}
 
-          {/* Grid */}
-          {filtered.length > 0 ? (
-            <div
-              className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-              id="catalog-grid"
-              aria-label="Regulation cards"
-            >
-              {filtered.map((r) => (
-                <RegulationCard key={r.id} regulation={r} />
-              ))}
-            </div>
-          ) : (
-            <div
-              className="rounded-xl border border-dashed border-surface-border p-12 text-center"
-              role="status"
-              aria-label="No results"
-            >
-              <p className="text-2xl mb-2" aria-hidden="true">🔍</p>
-              <p className="text-slate-500 text-sm">
-                No regulations match your filters. Try a different search term.
-              </p>
-              <button
-                onClick={() => {
-                  setSearch("");
-                  setJurisdiction("all");
-                  setHideProposed(false);
-                }}
-                id="catalog-clear-filters"
-                className="mt-4 btn-secondary text-xs"
-              >
-                Clear filters
-              </button>
-            </div>
+          {/*
+           * Server-rendered list (from page.tsx) is hidden via CSS when the
+           * user is actively filtering so the client-rendered filtered list
+           * takes over. JS-disabled users always see the server list.
+           */}
+          {hasServerList && (
+            <style>{`[data-catalog-server-list]{display:${isFiltering ? "none" : "contents"}}`}</style>
+          )}
+
+          {/* Server-rendered slot — the `data-catalog-server-list` grid from page.tsx */}
+          {children}
+
+          {/* Client-rendered filtered grid — only shown when filtering is active */}
+          {isFiltering && (
+            <>
+              {filtered.length > 0 ? (
+                <div
+                  className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                  id="catalog-grid"
+                  aria-label="Regulation cards"
+                >
+                  {filtered.map((r) => (
+                    <RegulationCard key={r.id} regulation={r} />
+                  ))}
+                </div>
+              ) : (
+                <div
+                  className="rounded-xl border border-dashed border-surface-border p-12 text-center"
+                  role="status"
+                  aria-label="No results"
+                >
+                  <p className="text-2xl mb-2" aria-hidden="true">
+                    🔍
+                  </p>
+                  <p className="text-slate-500 text-sm">
+                    No regulations match your filters. Try a different search
+                    term.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setSearch("");
+                      setJurisdiction("all");
+                      setHideProposed(false);
+                    }}
+                    id="catalog-clear-filters"
+                    className="mt-4 btn-secondary text-xs"
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </>
       )}

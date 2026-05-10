@@ -11,6 +11,8 @@ import {
   diffAssessments,
   exportResultToCsv,
   exportResultToMarkdown,
+  csvCell,
+  generateUuid,
 } from "@/lib/utils";
 import type { ComposeProfile, AssessmentResult } from "@/lib/types";
 
@@ -216,5 +218,28 @@ describe("exportResultToMarkdown", () => {
     const md = exportResultToMarkdown(mockResult);
     expect(md).toContain("| Control ID |");
     expect(md).toContain("CA-PIPEDA-001");
+  });
+});
+
+describe("csvCell — formula-injection prefix guard", () => {
+  it.each([
+    ["=SUM(A1)", "'=SUM(A1)"],
+    ["+123", "'+123"],
+    ["-456", "'-456"],
+    ["@foo", "'@foo"],
+    ["\tcell", "'\tcell"],
+    ["\rcell", "\"'\rcell\""],
+    ["normal value", "normal value"],
+  ])("csvCell(%j) => %j", (input, expected) => {
+    expect(csvCell(input)).toBe(expected);
+  });
+});
+
+describe("generateUuid", () => {
+  it("returns a v4-shaped UUID string", () => {
+    const uuid = generateUuid();
+    expect(uuid).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+    );
   });
 });

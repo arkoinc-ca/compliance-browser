@@ -1,9 +1,9 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 "use client";
 
 import { useState } from "react";
 import { FindingRow } from "@/components/FindingRow";
-import { diffAssessments } from "@/lib/utils";
-import type { AssessmentResult } from "@/lib/types";
+import { diffAssessments, isValidAssessmentResult } from "@/lib/utils";
 
 export function CompareClient() {
   const [baseJson, setBaseJson] = useState("");
@@ -16,10 +16,12 @@ export function CompareClient() {
   function handleCompare() {
     setError(null);
     try {
-      const base = JSON.parse(baseJson) as AssessmentResult;
-      const head = JSON.parse(headJson) as AssessmentResult;
-      if (!base.findings || !head.findings) {
-        setError("Both inputs must be valid assessment results with 'findings'.");
+      const base = JSON.parse(baseJson) as unknown;
+      const head = JSON.parse(headJson) as unknown;
+      if (!isValidAssessmentResult(base) || !isValidAssessmentResult(head)) {
+        setError(
+          "Both inputs must be valid assessment results with uuid, title, generatedAt, findings (array), and summary."
+        );
         return;
       }
       setDiff(diffAssessments(base, head));

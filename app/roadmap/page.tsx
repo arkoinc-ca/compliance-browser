@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -43,7 +44,7 @@ const phases = [
     statusLabel: "In Progress",
     window: "Weeks 12–22",
     description:
-      "Next.js 15 static-export web app for catalog browsing, profile composition, assessment runner, and results viewer.",
+      "Next.js 16 static-export web app for catalog browsing, profile composition, assessment runner, and results viewer.",
     highlights: [
       "Catalog browse + jurisdiction detail pages",
       "Profile composer with YAML export",

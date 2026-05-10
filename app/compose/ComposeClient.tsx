@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 "use client";
 
 import { useState, useEffect } from "react";
@@ -39,7 +40,11 @@ export function ComposeClient() {
   const [yamlOutput, setYamlOutput] = useState<string | null>(null);
   const [step, setStep] = useState<"build" | "preview">("build");
 
-  // Auto-select regions when a use-case is selected
+  // Auto-select regions when a use-case is selected.
+  // Intentional setState-in-effect: the effect merges derived data (use-case
+  // regions) with user-controlled state (manually toggled regions). A useMemo
+  // cannot model this because the merged result depends on prior user edits.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const ucRegions = selectedUseCases.flatMap(
       (ucId) => ALL_USE_CASES.find((uc) => uc.id === ucId)?.regions ?? []
@@ -49,6 +54,7 @@ export function ComposeClient() {
       return merged;
     });
   }, [selectedUseCases]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   function toggleReg(id: string) {
     setSelectedRegs((prev) =>
